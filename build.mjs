@@ -100,7 +100,7 @@ function inline(s, doc) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, h) => link(t, h, doc));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/&lt;br&gt;/g, '<br>');
-  s = s.replace(/（有草案）/g, ' <span class="chip">有草案</span>');
+  s = s.replace(/（(有草案|暫定，待討論|待抉擇)([^）]*)）/g, (m, tag, rest) => ` <span class="chip${tag === '有草案' ? '' : ' warn'}">${tag}</span>${rest ? `<span class="chip-note">${rest.replace(/^：/, '')}</span>` : ''} `);
   s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => `<code>${esc(codes[+i])}</code>`);
   return s;
 }
@@ -266,8 +266,8 @@ ${homeCards}
 </article><nav class="toc"></nav></section>`;
 
 const css = `
-:root{--bg:#f5f1e8;--panel:#ece6d8;--card:#fbf8f1;--ink:#26221b;--soft:#6b6455;--line:#d9d0bc;--gold:#96672a;--gold-soft:#efe2c6;--code:#e9e2d0;--shadow:0 1px 2px rgba(60,45,20,.08),0 8px 24px rgba(60,45,20,.06)}
-:root[data-theme=dark]{--bg:#14151a;--panel:#191b21;--card:#1e2028;--ink:#e8e3d6;--soft:#9c978a;--line:#2e313b;--gold:#d6ad62;--gold-soft:#3a311d;--code:#262932;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
+:root{--bg:#f5f1e8;--panel:#ece6d8;--card:#fbf8f1;--ink:#26221b;--soft:#6b6455;--line:#d9d0bc;--gold:#96672a;--gold-soft:#efe2c6;--code:#e9e2d0;--warn:#a23b2a;--warn-soft:#f6ddd4;--shadow:0 1px 2px rgba(60,45,20,.08),0 8px 24px rgba(60,45,20,.06)}
+:root[data-theme=dark]{--bg:#14151a;--panel:#191b21;--card:#1e2028;--ink:#e8e3d6;--soft:#9c978a;--line:#2e313b;--gold:#d6ad62;--gold-soft:#3a311d;--code:#262932;--warn:#f0907c;--warn-soft:#43231d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,h4,.brand,.nav-title{font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif}
@@ -287,6 +287,7 @@ a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 .side-foot{margin-top:auto;font-size:12px;color:var(--soft);line-height:1.6;padding:8px;border-top:1px solid var(--line)}
 .theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;margin-bottom:8px}
 .chip{display:inline-block;font:500 11px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;letter-spacing:.05em;color:var(--gold);background:var(--gold-soft);border-radius:99px;padding:0 8px;vertical-align:middle;white-space:nowrap}
+.chip.warn{color:var(--warn);background:var(--warn-soft)}.chip-note{font-size:13px;color:var(--soft);margin-left:4px}
 main{margin-left:272px}
 .doc{display:grid;grid-template-columns:minmax(0,780px) 220px;gap:48px;justify-content:center;padding:44px 40px 96px}
 .doc[hidden]{display:none}
