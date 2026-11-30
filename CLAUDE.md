@@ -1,18 +1,19 @@
-# html_show
+# vessel-docs
 
-各專案的靜態瀏覽頁面，用 GitHub Pages 從 `main` 的根目錄公開。推上去的東西任何人都看得到。
+vessel 的文件瀏覽頁面，用 GitHub Pages 從 `main` 的根目錄公開。推上去的東西任何人都看得到。
+
+這個 repo 的本機位置是 `Y:\html_show\vessel`。上一層的 `Y:\html_show` 是使用者放各專案頁面的綜合資料夾，本身不是 repo，也不公開；每個專案的頁面各自是獨立的 repo，名稱另外取。
 
 ## 指令
-- 重產 vessel 頁面：`node "Y:\html_show\vessel\build.mjs"`
+- 重產頁面：`node "Y:\html_show\vessel\build.mjs"`
 
 ## 結構
-- `index.html`：專案清單，手寫。
-- `<專案>/`：一個專案一個資料夾，裡面的 `index.html` 要能單檔離線開啟（不引用 CDN）。
-- `vessel/build.mjs`：把 `Y:\vessel\docs` 的 Markdown 打包成 `vessel/index.html`，沒有相依套件。
+- `index.html`：產生出來的單檔頁面，要能離線開啟（不引用 CDN）。
+- `build.mjs`：把 `Y:\vessel\docs` 的 Markdown 打包成 `index.html`，沒有相依套件。
 
 ## 慣例
 - 可以直接在 `main` 上工作。
-- 產生出來的 `index.html` 不手改，改產生器或來源文件。
+- `index.html` 不手改，改產生器或來源文件。
 - 產生器裡的流程圖是手畫的 SVG，以「文件 key#第幾張」對應來源的 mermaid 區塊；來源新增 mermaid 圖時要補一張，否則會顯示成原始碼。
 
 ## 注意事項

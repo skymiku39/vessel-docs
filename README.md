@@ -1,14 +1,13 @@
-# html_show
+# vessel-docs
 
-各專案的瀏覽頁面，一個專案一個資料夾，用 GitHub Pages 公開。
+vessel 的文件瀏覽頁面：玩法設計草案、世界觀設定與技術方向，用 GitHub Pages 公開。
 
-- 網址：<https://skymiku39.github.io/html_show/>
-- `index.html`：專案清單。新增專案時在這裡加一張卡片。
-- `vessel/`：vessel 的玩法設計草案、世界觀設定與技術方向。
+- 網址：<https://skymiku39.github.io/vessel-docs/>
+- 來源：[pomodorozhong/vessel](https://github.com/pomodorozhong/vessel) 的 `docs/`
 
-## 更新 vessel 的頁面
+## 更新頁面
 
-`vessel/index.html` 是產生出來的，不要手改。來源是 vessel 專案的 `docs/`，改完文件後重跑：
+`index.html` 是產生出來的，不要手改。改完 vessel 的文件後重跑：
 
 ```powershell
 node "Y:\html_show\vessel\build.mjs"
