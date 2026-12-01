@@ -287,25 +287,32 @@ const homeCards = GROUPS.map((g) => {
     items.map((d) => `<a class="card" href="#/${d.key}"><b>${esc(d.title)}</b><span>${esc(d.excerpt)}</span></a>`).join('') + `</div>`;
 }).join('');
 
-const pillars = [
-  ['殘響是唯一的時鐘', '出兵、奇觀、回復魔力都在花同一池殘響。'],
-  ['殘響守恆', '力量只會換地方，不會憑空出現。'],
-  ['地圖多於戰鬥', '軍隊自己會打，真正的決定是去哪裡。'],
-  ['三條路線互相餵養', '戰鬥、奇觀、信眾，缺一條都走不遠。'],
-  ['信眾在看', '信仰之力來自信眾，教義會約束你怎麼打。'],
-];
+// 首頁的文字直接取自玩法總覽（game-design/README.md），兩邊不會各說各話。
+const gdDoc = byKey.get('game-design/README');
+const gdSections = Object.fromEntries((gdDoc ? gdDoc.md : '').split(/^## /m).slice(1).map((s) => {
+  const i = s.indexOf('\n');
+  return [s.slice(0, i).trim(), s.slice(i + 1).trim()];
+}));
+const numbered = (name) => (gdSections[name] || '').split('\n')
+  .map((l) => l.match(/^\d+\.\s+\*\*(.+?)\*\*\s*(.*)$/)).filter(Boolean)
+  .map((m) => [m[1].replace(/[。.]$/, ''), inline((m[2].match(/^.*?。/) || [m[2]])[0], gdDoc)]);
+const lead = gdDoc ? inline((gdSections['一句話'] || '').split('\n')[0], gdDoc) : '';
+const pillars = numbered('設計支柱');
+const nowDoing = numbered('目前在做什麼');
+const steps = (list) => `<ol class="pillars">${list.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
 
 const home = `<section class="doc home" data-key="" hidden><article>
 <header class="hero">
   <div class="eyebrow">雅拉 · 神權之戰</div>
   <h1>vessel<span>容器</span></h1>
-  <p class="lead">玩家是神眷者，帶著自己的信眾與軍隊，在俯視的戰場上摧毀對方的祭壇，並趕在地區的殘響耗盡之前，把最多的殘響收進自己這個容器裡。</p>
-  <div class="hero-actions"><a class="btn primary" href="#/game-design/README">從玩法總覽開始</a><a class="btn" href="#/game-design/region-run">一局怎麼進行</a></div>
+  <p class="lead">${lead}</p>
+  <div class="hero-actions"><a class="btn primary" href="#/game-design/happy-paths">玩家會走的路</a><a class="btn" href="#/game-design/README">玩法總覽</a></div>
 </header>
+${nowDoing.length ? `<h2>目前在做什麼</h2>${steps(nowDoing)}` : ''}
 <h2>殘響怎麼流動</h2>
 <figure class="diagram">${DIAGRAMS['game-design/region-run#0']}</figure>
 <h2>設計支柱</h2>
-<ol class="pillars">${pillars.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
+${steps(pillars)}
 ${homeCards}
 </article><nav class="toc"></nav></section>`;
 
