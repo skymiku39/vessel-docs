@@ -12,7 +12,7 @@ const OUT = path.join(HERE, 'index.html');
 
 const GROUPS = [
   { id: 'game-design', title: '玩法設計', tag: '草案', dir: 'game-design',
-    order: ['README', 'player-journey', 'region-run', 'player', 'campaign'] },
+    order: ['README', 'happy-paths', 'region-run', 'player', 'campaign'] },
   { id: 'world-building', title: '世界觀設定', dir: 'world-building',
     order: ['README', 'power-system', 'gods', 'divine-war', 'game-mapping', 'gameplay-notes', 'glossary', 'open-questions'] },
   { id: 'tech', title: '技術', files: ['tech-direction.md'] },
@@ -85,18 +85,6 @@ ${box(250, 440, 220, 64, '防守戰', '沒有殘響，撐過波數或時間', 'g
 ${lab(172, 186, '摧毀對方的祭壇')}${lab(388, 206, '倒計時歸零', 'start')}${lab(598, 186, '落敗')}
 ${lab(638, 426, '沒有', 'start')}${lab(497, 418, '有')}${lab(308, 418, '成功', 'start')}${lab(575, 541, '失敗：失去那塊地盤')}
 </svg>`,
-  'game-design/player-journey#0': `<svg viewBox="0 0 820 600" role="img" aria-label="玩家的旅程" style="max-width:740px">${ARROWS}
-${edge('M360,80 L360,120')}${edge('M360,180 L360,220')}${edge('M360,280 L360,320')}${edge('M360,380 L360,520')}
-${edge('M230,350 C120,350 120,150 230,150')}${edge('M490,345 L600,345')}${edge('M695,315 C695,150 600,150 490,150')}
-${edge('M695,375 L695,430')}${edge('M430,380 C430,457 520,457 600,457')}${edge('M695,484 C695,550 600,550 490,550')}
-${edge('M230,550 C30,550 30,50 230,50', true)}
-${box(230, 20, 260, 60, '戰役開始前', '選神、加選教義、點被動樹')}${box(230, 120, 260, 60, '世界地圖', '選一個地區')}
-${box(230, 220, 260, 60, '爭奪戰', '分配軍隊、決定去哪裡、升級三選一', 'pool')}${box(230, 320, 260, 60, '這一局的結果')}
-${box(600, 315, 190, 60, '防守戰', '在自己的地盤')}${box(600, 430, 190, 54, '退出戰役', '', 'muted')}
-${box(230, 520, 260, 60, '戰役結算', '名次、結局、被動樹的貨幣', 'gold')}
-${lab(148, 244, '獲勝或歸零')}${lab(148, 262, '選下一個地區')}${lab(545, 337, '落敗，有地盤')}${lab(650, 205, '守住了')}
-${lab(703, 408, '地盤全失', 'start')}${lab(505, 474, '落敗，沒有地盤')}${lab(352, 452, '全域殘響歸零', 'end')}${lab(80, 440, '下一場戰役')}
-</svg>`,
   'world-building/power-system#0': `<svg viewBox="0 0 640 400" role="img" aria-label="力量體系總覽" style="max-width:560px">${ARROWS}
 ${edge('M320,76 L320,130')}${edge('M410,52 C500,52 545,88 545,130', true)}${edge('M320,186 L320,240')}${edge('M320,296 L320,330')}${edge('M100,296 C100,358 160,358 220,358')}
 ${box(230, 20, 180, 56, '聖歌', '世界原本的力量')}${box(215, 130, 210, 56, '殘響', '散落、混雜，要梳理才能用')}${box(470, 130, 150, 56, '渺脈', '此時不賦予功能', 'muted')}
@@ -105,8 +93,39 @@ ${lab(330, 108, '被使用後轉換、殘留', 'start')}${lab(520, 78, '下級')
 </svg>`,
 };
 
+// 以「%% happy-path」開頭的 mermaid 區塊由這裡自動畫：左欄是步驟（s1、s2…），右欄是例外（e4、e8b…，數字是它岔出去的步驟），ok 是成功。
+function happyPath(lines) {
+  if (!lines.some((l) => /%%\s*happy-path/.test(l))) return null;
+  const steps = [], offs = [];
+  let ok = null;
+  for (const l of lines) {
+    const m = l.match(/^\s*(\w+)\s*[\[(]+"?(.+?)"?[\])]+\s*$/);
+    if (!m) continue;
+    const [t1, t2 = ''] = m[2].split(/<br\s*\/?>/);
+    if (/^s\d+$/.test(m[1])) steps.push({ t1, t2 });
+    else if (/^e\d+/.test(m[1])) offs.push({ step: +m[1].match(/\d+/)[0], t1, t2 });
+    else if (m[1] === 'ok') ok = { t1, t2 };
+  }
+  const W = 300, H = 56, PITCH = 88, LX = 20, RX = 400, TOP = 50;
+  const sy = (n) => TOP + (n - 1) * PITCH;
+  let out = '', last = -1000;
+  steps.forEach((s, i) => {
+    out += box(LX, sy(i + 1), W, H, s.t1, s.t2);
+    if (i < steps.length - 1 || ok) out += edge(`M${LX + W / 2},${sy(i + 1) + H} L${LX + W / 2},${sy(i + 2)}`);
+  });
+  if (ok) out += box(LX, sy(steps.length + 1), W, H, ok.t1, ok.t2, 'gold');
+  for (const o of offs.sort((a, b) => a.step - b.step)) {
+    const y = Math.max(sy(o.step), last + H + 14);
+    last = y;
+    const a = sy(o.step) + H / 2, b = y + H / 2;
+    out += edge(`M${LX + W},${a} C${LX + W + 40},${a} ${RX - 40},${b} ${RX},${b}`, true) + box(RX, y, W, H, o.t1, o.t2, 'muted');
+  }
+  const height = Math.max(sy(steps.length + (ok ? 1 : 0)) + H, last + H) + 20;
+  return `<svg viewBox="0 0 ${RX + W + 20} ${height}" role="img" aria-label="happy path 流程圖">${ARROWS}${lab(LX + W / 2, 30, 'Happy path')}${lab(RX + W / 2, 30, '例外路徑（虛線：從這一步岔出去）')}${out}</svg>`;
+}
+
 // ---------- Markdown ----------
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc =(s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function link(text, href, doc) {
   if (/^https?:/.test(href)) return `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
@@ -165,7 +184,7 @@ function render(md, doc, state) {
       while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
       i++;
       if (fence[1] === 'mermaid') {
-        const svg = DIAGRAMS[`${doc.key}#${state.diagram++}`];
+        const svg = DIAGRAMS[`${doc.key}#${state.diagram++}`] || happyPath(buf);
         html += svg ? `<figure class="diagram">${svg}</figure>` : `<pre><code>${esc(buf.join('\n'))}</code></pre>`;
       } else html += `<pre><code>${esc(buf.join('\n'))}</code></pre>`;
       continue;
