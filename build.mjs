@@ -12,7 +12,7 @@ const OUT = path.join(HERE, 'index.html');
 
 const GROUPS = [
   { id: 'game-design', title: '玩法設計', tag: '草案', dir: 'game-design',
-    order: ['README', 'happy-paths', 'region-run', 'player', 'campaign'] },
+    order: ['README', 'happy-paths', 'region-run', 'player', 'campaign', 'backlog'] },
   { id: 'world-building', title: '世界觀設定', dir: 'world-building',
     order: ['README', 'power-system', 'gods', 'divine-war', 'game-mapping', 'gameplay-notes', 'glossary', 'open-questions'] },
   { id: 'tech', title: '技術', files: ['tech-direction.md'] },
