@@ -44,7 +44,7 @@ for (const g of GROUPS) {
     rels = g.files.filter((f) => fs.existsSync(path.join(DOCS, f)));
   }
   for (const rel of rels) {
-    docs.push({ key: rel.replace(/\.md$/, ''), rel, group: g, md: fs.readFileSync(path.join(DOCS, rel), 'utf8') });
+    docs.push({ key: rel.replace(/\.md$/, ''), rel, group: g, md: fs.readFileSync(path.join(DOCS, rel), 'utf8').replace(/\r\n/g, '\n') });
   }
 }
 const byKey = new Map(docs.map((d) => [d.key, d]));
