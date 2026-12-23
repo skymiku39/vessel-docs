@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.argv[2] || 'Y:/vessel';
 const DOCS = path.join(SRC, 'docs');
+const REPO_URL = 'https://github.com/pomodorozhong/vessel';
 const OUT = path.join(HERE, 'index.html');
 
 const GROUPS = [
@@ -140,13 +141,27 @@ function link(text, href, doc) {
   let k = path.posix.normalize(path.posix.join(path.posix.dirname(doc.rel), p)).replace(/\/$/, '').replace(/\.md$/, '');
   if (!byKey.has(k) && byKey.has(`${k}/README`)) k = `${k}/README`;
   if (byKey.has(k)) return `<a href="#/${k}">${text}</a>`;
+  // 指到 docs 以外的檔案（原型、畫面草稿）：來源 repo 是公開的，連到 GitHub 上的同一個檔案
+  const repoPath = path.posix.normalize(path.posix.join('docs', path.posix.dirname(doc.rel), p));
+  if (!repoPath.startsWith('..') && !repoPath.startsWith('docs/') && fs.existsSync(path.join(SRC, repoPath))) return `<a href="${REPO_URL}/${fs.statSync(path.join(SRC, repoPath)).isDirectory() ? 'tree' : 'blob'}/main/${repoPath.replace(/\/$/, '')}" target="_blank" rel="noopener">${text}</a>`;
   return `<span class="dead" title="這份文件沒有收進這個頁面">${text}</span>`;
+}
+
+// 文件裡的圖片：頁面要能離線開啟，所以把 docs 底下的圖檔直接內嵌；找不到檔案就只留說明文字
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+function image(alt, src, doc) {
+  if (/^https?:/.test(src)) return `<a href="${src}" target="_blank" rel="noopener">${alt || src}</a>`;
+  const file = path.join(DOCS, path.posix.normalize(path.posix.join(path.posix.dirname(doc.rel), src))), mime = MIME[path.extname(file).toLowerCase()];
+  if (!mime || !file.startsWith(DOCS) || !fs.existsSync(file)) return `<span class="dead" title="這張圖沒有收進這個頁面">${alt}</span>`;
+  return `<img class="doc-img" alt="${alt}" loading="lazy" src="data:${mime};base64,${fs.readFileSync(file).toString('base64')}">`;
 }
 
 function inline(s, doc) {
   const codes = [];
   s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return `\u0001${codes.length - 1}\u0001`; });
   s = esc(s);
+  s = s.replace(/&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (m, h) => `<a href="${h}" target="_blank" rel="noopener">${h}</a>`);   // <網址> 形式的自動連結
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, t, h) => image(t, h, doc));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, h) => link(t, h, doc));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/&lt;br&gt;/g, '<br>');
@@ -367,6 +382,7 @@ th,td{padding:9px 14px;text-align:left;vertical-align:top;border-bottom:1px soli
 th{font-weight:600;color:var(--soft);font-size:13px;letter-spacing:.06em;white-space:nowrap;background:var(--panel)}
 tr:last-child td{border-bottom:0}td:first-child{white-space:nowrap;font-weight:600}
 .dead{border-bottom:1px dotted var(--soft);cursor:help}
+.doc-img{display:block;max-width:100%;height:auto;margin:12px 0;border:1px solid var(--line);border-radius:4px}
 .diagram{margin:20px 0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-align:center}
 .diagram svg{width:100%;min-width:560px;height:auto;display:inline-block}
 .node rect{fill:var(--bg);stroke:var(--soft);stroke-width:1.3}.node.pool rect{stroke:var(--ink);stroke-width:2}
